@@ -1,0 +1,7 @@
+{
+  "github_token": "github_pat_your_token_here",
+  "owner": "your-github-username-or-org",
+  "repo": "your-repo-name",
+  "file_path": "path/to/data.json",
+  "branch": "main"
+}
