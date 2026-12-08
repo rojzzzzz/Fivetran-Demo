@@ -1,6 +1,26 @@
+# Python
 .venv/
 venv/
 __pycache__/
+*.pyc
 
-configurations.json
+# Secrets and local config
 .env
+configurations.json
+
+# Fivetran Connector SDK local runs
+files/
+warehouse.db
+crash-reports/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+logs/
+*.log
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

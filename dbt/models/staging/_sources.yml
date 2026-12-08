@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: kanvas
+    description: Kanvas board tasks synced by the custom Fivetran connector (connector.py).
+    schema: kanvas
+    tables:
+      - name: kanvas_task
+        description: One row per task; attributes fixed at creation. Soft-deleted via _fivetran_deleted.
+      - name: kanvas_task_snapshot
+        description: One row per task change (CDC), keyed by task_id + file_sha.
+
+  - name: sheets
+    description: Budget and expense Google Sheets synced by Fivetran.
+    schema: raw_sheets
+    tables:
+      - name: budget
+      - name: expenses
+
+  - name: github
+    description: GitHub repository data synced by Fivetran.
+    schema: raw_github
+    tables:
+      - name: commit
+      - name: commit_file
+      - name: issue
+      - name: pull_request
+      - name: pull_request_review
+      - name: repository
+      - name: workflow_run

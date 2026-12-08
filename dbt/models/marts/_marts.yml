@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar days from 2026-01-01 to 2027-12-31.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_budget_vs_actual
+    description: >
+      Planned vs actual spend per project x cost category x fiscal quarter.
+      Actual = paid expenses; pending expenses are shown separately.
+      Expenses with no budget line still appear (planned = 0).
+    columns:
+      - name: planned_amount_usd
+        data_tests: [not_null]
+      - name: actual_amount_usd
+        description: Sum of expenses with status 'Paid'.
+        data_tests: [not_null]
+      - name: variance_usd
+        description: planned - actual (positive = under budget).
+      - name: pct_consumed
+        description: actual / planned (null when nothing was planned).
+
+  - name: fct_task_state_history
+    description: One row per task per snapshot, with the period it was in that state.
+    columns:
+      - name: task_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        description: Next snapshot's valid_from; null for the current state.
+      - name: hours_in_state
+        description: Hours between valid_from and valid_to (or now, if current).
+
+  - name: dim_task
+    description: Latest state of each task, who created and started it, and linked PRs.
+    columns:
+      - name: task_id
+        data_tests: [unique, not_null]
+      - name: actor_type
+        data_tests: [not_null]
+      - name: cycle_time_hours
+        description: Hours from started_at to the first snapshot seen in state 'done'.
+      - name: lead_time_hours
+        description: Hours from task creation to the first merged linked PR.
+
+  - name: bridge_task_pr
+    description: Task-to-PR links, matched on the task id appearing in the branch name or PR title.
+    columns:
+      - name: task_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_task')
+                field: task_id
+      - name: pull_request_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_pull_requests')
+                field: pull_request_id
+
+  - name: fct_pull_requests
+    description: One row per pull request with merge and review metrics.
+    columns:
+      - name: pull_request_id
+        data_tests: [unique, not_null]
+      - name: merged_at
+        description: closed_at when the PR is closed and has a merge_commit_sha.
+      - name: hours_to_first_review
+        description: Hours from PR creation to the first review.
+
+  - name: fct_workflow_runs
+    description: One row per workflow run with duration and outcome flags.
+    columns:
+      - name: workflow_run_id
+        data_tests: [unique, not_null]
+      - name: duration_min
+        description: Minutes from run_started_at to updated_at.

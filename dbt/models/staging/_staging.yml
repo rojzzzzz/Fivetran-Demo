@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_kanvas__tasks
+    description: Kanvas tasks still on the board, with a simplified actor_type.
+    columns:
+      - name: task_id
+        data_tests: [unique, not_null]
+      - name: actor_type
+        description: claude-code, codex (any codex* actor) or other.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['claude-code', 'codex', 'other']
+
+  - name: stg_kanvas__task_snapshots
+    description: One row per observed task change; valid_from is when the change was synced.
+    columns:
+      - name: task_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('kanvas', 'kanvas_task')
+                field: task_id
+      - name: file_sha
+        data_tests: [not_null]
+      - name: state
+        description: proposed, todo, review or done (null on deletion rows).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['proposed', 'todo', 'review', 'done']
+
+  - name: stg_sheets__budget
+    description: Budget lines, one per project x cost category x fiscal quarter.
+    columns:
+      - name: budget_id
+        data_tests: [unique, not_null]
+      - name: project_id
+        data_tests: [not_null]
+
+  - name: stg_sheets__expenses
+    description: Expense lines with money cast to decimal(18,2). is_paid = 1 for status 'Paid'.
+    columns:
+      - name: expense_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Paid', 'Pending']
+
+  - name: stg_github__commits
+    description: One row per commit.
+    columns:
+      - name: commit_sha
+        data_tests: [unique, not_null]
+
+  - name: stg_github__commit_files
+    description: One row per file changed in a commit.
+    columns:
+      - name: commit_sha
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_github__commits')
+                field: commit_sha
+
+  - name: stg_github__issues
+    description: Issues and pull-request issues (is_pull_request = 1).
+    columns:
+      - name: issue_id
+        data_tests: [unique, not_null]
+
+  - name: stg_github__pull_requests
+    description: Pull requests with number and title taken from their issue.
+    columns:
+      - name: pull_request_id
+        data_tests: [unique, not_null]
+      - name: pull_request_number
+        data_tests: [not_null]
+
+  - name: stg_github__pull_request_reviews
+    description: One row per submitted review.
+    columns:
+      - name: review_id
+        data_tests: [unique, not_null]
+      - name: pull_request_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_github__pull_requests')
+                field: pull_request_id
+
+  - name: stg_github__repositories
+    description: One row per repository.
+    columns:
+      - name: repository_id
+        data_tests: [unique, not_null]
+
+  - name: stg_github__workflow_runs
+    description: One row per GitHub Actions workflow run attempt.
+    columns:
+      - name: workflow_run_id
+        data_tests: [unique, not_null]
